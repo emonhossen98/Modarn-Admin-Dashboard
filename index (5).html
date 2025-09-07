@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CoachPro Dashboard</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            rel="stylesheet">
+
+        <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #b8d8e0 0%, #e8c5e5 100%);
+            min-height: 100vh;
+        }
+
+        .wrapper {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar-container {
+            flex-shrink: 0;
+            width: 250px;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            height: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: auto;
+            scrollbar-color: #2c9caf #2c9caf;
+            scrollbar-width: thin;
+        }
+
+        .brand {
+            padding: 25px 30px;
+            color: #2c5f6f;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .nav-item {
+            margin: 8px 15px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        /* New Styles for Collapsible Menu */
+        .nav-collapsible {
+            color: #4a6c74;
+        }
+        
+        .nav-collapsible .nav-collapsible-header {
+            cursor: pointer;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .nav-collapsible .nav-collapsible-header:hover {
+            color: #2c9caf;
+        }
+        
+        .nav-collapsible-header .collapse-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .nav-collapsible.active .collapse-icon {
+            transform: rotate(180deg);
+        }
+        
+        .nav-collapsible .sub-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .nav-collapsible.show .sub-menu {
+            max-height: 500px; /* Adjust as needed */
+            transition: max-height 0.5s ease-in;
+        }
+        
+        .nav-collapsible .sub-menu a {
+            padding: 8px 15px 8px 45px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            color: #5d7e89;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-collapsible .sub-menu a:hover {
+            color: #2c9caf;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-collapsible .sub-menu a .fa-arrow-right {
+            font-size: 10px;
+            margin-right: 10px;
+        }
+
+
+        .nav-item.active {
+            background: #2c9caf;
+            color: white;
+        }
+
+        .nav-item:not(.active):hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-item a {
+            color: inherit;
+            text-decoration: none;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .nav-item a i {
+             width: 20px;
+             text-align: center;
+        }
+
+        .nav-item.active a {
+            color: white;
+        }
+
+        .nav-item:not(.active) a {
+            color: #4a6c74;
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-right: 20px;
+        }
+        .dashboard-title {
+            color: #2c5f6f;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 5px 0 0 0;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative; /* Added for dropdown positioning */
+        }
+
+        .search-icon {
+            color: #2c9caf;
+            font-size: 18px;
+        }
+
+        .notification {
+            position: relative;
+        }
+
+        .notification-icon {
+            font-size: 18px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ff4d4f;
+            color: white;
+            font-size: 10px;
+            border-radius: 50%;
+            padding: 2px 5px;
+            min-width: 15px;
+            text-align: center;
+        }
+
+        .profile-img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            background: #2c9caf;
+            object-fit: cover;
+        }
+
+        .btn-check:checked + .btn, .btn.active, .btn.show, .btn:first-child:active, :not(.btn-check) + .btn:active {
+            border-color: transparent !important;
+        }
+        .dropdown-menu {
+            border-radius: 4px !important;
+        }
+
+        /* Dropdown Menu Styles */
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 50px; /* Position below the icon */
+            right: 0;
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 200px;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #555;
+            transition: background-color 0.2s;
+            font-size: 14px;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f6f6f6;
+        }
+
+        .dropdown-item:not(:last-child) {
+            border-bottom: 1px solid #eee;
+        }
+
+        .notifications-list .dropdown-item {
+            white-space: normal;
+        }
+        
+        .notification-text {
+            display: block;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .notification-time {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .card-custom {
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid white;
+        }
+        
+        .next-game {
+            padding: 20px;
+        }
+        
+        .next-game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .next-game-title {
+            color: #2c5f6f;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .view-calendar {
+            color: #2c9caf;
+            font-size: 14px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .match-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .team-logo {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border-radius: 8px;
+        }
+
+        .juventus-logo {
+            background: #000;
+            color: white;
+        }
+
+        .sassuolo-logo {
+            background: #2c9caf;
+            color: white;
+        }
+
+        .vs-indicator {
+            width: 12px;
+            height: 12px;
+            background: #ff6b6b;
+            border-radius: 50%;
+        }
+
+        .match-date {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .stats-card {
+            padding: 20px;
+        }
+
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stats-title {
+            color: #2c5f6f;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .view-all {
+            color: #2c9caf;
+            font-size: 14px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            margin-bottom: 15px;
+        }
+
+        .progress-bar-custom {
+            height: 8px;
+            border-radius: 4px;
+            background: #e9ecef;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2c9caf 0%, #ff6b6b 100%);
+            border-radius: 4px;
+        }
+
+        .stats-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .standings {
+            padding: 20px;
+        }
+
+        .standings-table {
+            width: 100%;
+            font-size: 12px;
+        }
+
+        .standings-table th {
+            color: #666;
+            font-weight: 500;
+            padding: 8px 4px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .standings-table td {
+            padding: 12px 4px;
+            border-bottom: 1px solid #f8f9fa;
+            vertical-align: middle;
+        }
+        .standings-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .team-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .team-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+
+        .team-juventus { background: #000; }
+        .team-atalanta { background: #2c9caf; }
+        .team-inter { background: #0066cc; }
+        .team-napoli { background: #87ceeb; }
+        .team-milan { background: #ff0000; }
+        .team-roma { background: #cc8400; }
+
+        .metric-card {
+            padding: 20px;
+            position: relative;
+        }
+
+        .metric-title {
+            font-size: 10px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c5f6f;
+        }
+
+        .metric-small {
+            font-size: 18px;
+        }
+
+        .possession-card {
+            background: linear-gradient(135deg, #a8d5ff 0%, #d5a8ff 100%);
+        }
+
+        .overall-price-card {
+            background: linear-gradient(135deg, #ffa8d5 0%, #d5a8ff 100%);
+        }
+
+        .transfer-budget-card {
+            background: linear-gradient(135deg, #ffb366 0%, #ff8566 100%);
+        }
+
+        .average-score-card {
+            background: linear-gradient(135deg, #66d9ff 0%, #4da6ff 100%);
+        }
+
+        .training-card {
+            background: linear-gradient(135deg, #2c9caf 0%, #1a6b7a 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            padding: 25px;
+        }
+
+        .training-content h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .training-content p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .training-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            text-decoration: none;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+        }
+
+        .training-shapes {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 120px;
+            height: 100%;
+            opacity: 0.3;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        .shape-1 {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            top: 20px;
+            right: 20px;
+        }
+
+        .shape-2 {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.15);
+            top: 50px;
+            right: 50px;
+        }
+
+        .shape-3 {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.1);
+            bottom: 20px;
+            right: 30px;
+        }
+
+        .row > div {
+            margin-bottom: 20px;
+        }
+
+        /* Menu Toggle Button and Mobile View */
+        .menu-toggle-btn {
+            background-color: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #2c9caf;
+            font-size: 24px;
+            border-radius: 8px;
+            padding: 5px 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        @media (min-width: 992px) {
+             .menu-toggle-btn {
+                 display: none;
+             }
+        }
+
+        .menu-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        @media (max-width: 992px) {
+            .wrapper {
+                flex-direction: column;
+                height: auto;
+            }
+            .sidebar-container {
+                width: 100%;
+                max-width: 250px;
+                position: fixed;
+                height: 100%;
+                z-index: 1030;
+                transform: translateX(-100%);
+                top: 0;
+                left: 0;
+                margin: 0;
+                padding-right: 0;
+                transition: transform 0.3s ease-in-out;
+            }
+            .sidebar-container.show {
+                transform: translateX(0);
+            }
+            .sidebar {
+                margin: 0;
+                border-radius: 0;
+                border: none;
+            }
+            .main-content {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+        }
+    </style>
+    </head>
+    <body>
+
+        <div class="wrapper">
+            <div class="sidebar-container" id="sidebar-container">
+                <div class="sidebar">
+                    <div class="brand">
+                        CoachPro
+                    </div>
+                    <div class="nav-item nav-collapsible">
+                        <div class="nav-collapsible-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fas fa-box"></i>
+                                <span>Product Settings</span>
+                            </div>
+                            <i class="fas fa-chevron-down collapse-icon"></i>
+                        </div>
+                        <div class="sub-menu">
+                            <a href="#"><i class="fas fa-arrow-right"></i>
+                                Attribute List</a>
+                            <a href="#"><i class="fas fa-arrow-right"></i> Color
+                                List</a>
+                            <a href="#"><i class="fas fa-arrow-right"></i> Add
+                                Brand</a>
+                            <a href="#"><i class="fas fa-arrow-right"></i> Brand
+                                List</a>
+                            <a href="#"><i class="fas fa-arrow-right"></i> Add
+                                Category</a>
+                            <a href="#"><i class="fas fa-arrow-right"></i>
+                                Category List</a>
+                            <a href="#"><i class="fas fa-arrow-right"></i> Add
+                                Product</a>
+                            <a href="#"><i class="fas fa-arrow-right"></i>
+                                Product List</a>
+                            <a href="#"><i class="fas fa-arrow-right"></i>
+                                Product Review</a>
+                        </div>
+                    </div>
+
+                    <div class="nav-item active">
+                        <a href="#">
+                            <i class="fas fa-th-large"></i>
+                            Dashboard
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">
+                            <i class="fas fa-running"></i>
+                            Squad
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">
+                            <i class="fas fa-comments"></i>
+                            Messenger
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">
+                            <i class="fas fa-chart-bar"></i>
+                            Statistics
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">
+                            <i class="fas fa-calendar"></i>
+                            Calendar
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">
+                            <i class="fas fa-dollar-sign"></i>
+                            Finance
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">
+                            <i class="fas fa-exchange-alt"></i>
+                            Transfers
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#">
+                            <i class="fas fa-graduation-cap"></i>
+                            Youth academy
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="top-header">
+                    <button id="menu-toggle" class="menu-toggle-btn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <h1 class="dashboard-title">Dashboard</h1>
+                    </div>
+                    <div class="user-profile">
+                        <i class="fas fa-search search-icon"></i>
+
+                        <div class="notification-container"
+                            style="position: relative;">
+                            <i class="fas fa-bell notification-icon"
+                                id="notifications-toggle"></i>
+                            <span class="notification-badge">3</span>
+                            <div class="dropdown-menu" id="notifications-menu">
+                                <div class="notifications-list">
+                                    <a href="#" class="dropdown-item">
+                                        <span class="notification-text">New
+                                            message from Admin</span>
+                                        <small class="notification-time">2 hours
+                                            ago</small>
+                                    </a>
+                                    <a href="#" class="dropdown-item">
+                                        <span class="notification-text">Your
+                                            subscription is expiring</span>
+                                        <small class="notification-time">1 day
+                                            ago</small>
+                                    </a>
+                                    <a href="#" class="dropdown-item">
+                                        <span class="notification-text">New blog
+                                            post is live!</span>
+                                        <small class="notification-time">3 days
+                                            ago</small>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="profile-container"
+                            style="position: relative;">
+
+                            <div class="btn-group dropbottom">
+                                <button type="button"
+                                    class="btn dropdown-toggle"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                    <img
+                                        src="https://i.ibb.co/68v8z4f/profile-pic.png"
+                                        alt="Profile" class="profile-img"
+                                        id="profile-toggle">
+                                    <span
+                                        style="color: #2c5f6f; font-weight: 500;">Andrea
+                                        Pirlo</span>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <a href="#" class="dropdown-item">My
+                                        Profile</a>
+                                    <a href="#"
+                                        class="dropdown-item">Settings</a>
+                                    <a href="#" class="dropdown-item">Logout</a>
+                                </ul>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 col-md-6">
+                        <div class="card card-custom next-game">
+                            <div class="next-game-header">
+                                <h5 class="next-game-title">Next game</h5>
+                                <a href="#" class="view-calendar">View
+                                    calendar</a>
+                            </div>
+                            <div class="match-info">
+                                <div class="team-logo juventus-logo">J</div>
+                                <div class="vs-indicator"></div>
+                                <div class="team-logo sassuolo-logo">S</div>
+                            </div>
+                            <div
+                                class="d-flex justify-content-between align-items-center mt-2">
+                                <small style="color: #666;">Juventus</small>
+                                <small style="color: #666;">Sassuolo</small>
+                            </div>
+                            <div class="match-date">
+                                21:00, 11 November, 2020
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="card card-custom stats-card">
+                            <div class="stats-header">
+                                <h5 class="stats-title">Games statistic</h5>
+                                <a href="#" class="view-all">View all
+                                    statistic</a>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-bar-custom">
+                                    <div class="progress-fill"
+                                        style="width: 75%;"></div>
+                                </div>
+                            </div>
+                            <div class="stats-labels">
+                                <div>
+                                    <small>VICTORIES</small><br>
+                                    <strong>6</strong>
+                                </div>
+                                <div>
+                                    <small>DRAWS</small><br>
+                                    <strong>1</strong>
+                                </div>
+                                <div>
+                                    <small>LOST</small><br>
+                                    <strong>1</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="card card-custom standings">
+                            <div class="stats-header">
+                                <h5 class="stats-title">Standings</h5>
+                                <a href="#" class="view-all">View all</a>
+                            </div>
+                            <table class="standings-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>TEAM</th>
+                                        <th>MP</th>
+                                        <th>W</th>
+                                        <th>D</th>
+                                        <th>L</th>
+                                        <th>GD</th>
+                                        <th>PTS</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>
+                                            <div class="team-name">
+                                                <div
+                                                    class="team-indicator team-juventus"></div>
+                                                Juventus
+                                            </div>
+                                        </td>
+                                        <td>8</td>
+                                        <td>6</td>
+                                        <td>1</td>
+                                        <td>1</td>
+                                        <td>13-5</td>
+                                        <td>19</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>
+                                            <div class="team-name">
+                                                <div
+                                                    class="team-indicator team-atalanta"></div>
+                                                Atalanta
+                                            </div>
+                                        </td>
+                                        <td>8</td>
+                                        <td>5</td>
+                                        <td>1</td>
+                                        <td>3</td>
+                                        <td>10-2</td>
+                                        <td>16</td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td>
+                                            <div class="team-name">
+                                                <div
+                                                    class="team-indicator team-inter"></div>
+                                                Inter
+                                            </div>
+                                        </td>
+                                        <td>8</td>
+                                        <td>5</td>
+                                        <td>0</td>
+                                        <td>3</td>
+                                        <td>10-3</td>
+                                        <td>15</td>
+                                    </tr>
+                                    <tr>
+                                        <td>4</td>
+                                        <td>
+                                            <div class="team-name">
+                                                <div
+                                                    class="team-indicator team-napoli"></div>
+                                                Napoli
+                                            </div>
+                                        </td>
+                                        <td>8</td>
+                                        <td>4</td>
+                                        <td>1</td>
+                                        <td>3</td>
+                                        <td>14-8</td>
+                                        <td>13</td>
+                                    </tr>
+                                    <tr>
+                                        <td>5</td>
+                                        <td>
+                                            <div class="team-name">
+                                                <div
+                                                    class="team-indicator team-milan"></div>
+                                                Milan
+                                            </div>
+                                        </td>
+                                        <td>8</td>
+                                        <td>4</td>
+                                        <td>1</td>
+                                        <td>3</td>
+                                        <td>8-4</td>
+                                        <td>13</td>
+                                    </tr>
+                                    <tr>
+                                        <td>6</td>
+                                        <td>
+                                            <div class="team-name">
+                                                <div
+                                                    class="team-indicator team-roma"></div>
+                                                Roma
+                                            </div>
+                                        </td>
+                                        <td>8</td>
+                                        <td>4</td>
+                                        <td>0</td>
+                                        <td>4</td>
+                                        <td>7-3</td>
+                                        <td>12</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="row">
+                            <div class="col-6 col-md-6">
+                                <div
+                                    class="card card-custom metric-card possession-card">
+                                    <div
+                                        class="metric-title">POSSESSION</div>
+                                    <div class="metric-value">65%</div>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-6">
+                                <div
+                                    class="card card-custom metric-card overall-price-card">
+                                    <div class="metric-title">OVERALL
+                                        PRICE</div>
+                                    <div
+                                        class="metric-value metric-small">€690.2m</div>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-6">
+                                <div
+                                    class="card card-custom metric-card transfer-budget-card">
+                                    <div class="metric-title">TRANSFER
+                                        BUDGET</div>
+                                    <div
+                                        class="metric-value metric-small">€240.6m</div>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-6">
+                                <div
+                                    class="card card-custom metric-card average-score-card">
+                                    <div class="metric-title">AVERAGE
+                                        SCORE</div>
+                                    <div class="metric-value">7.2</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-12">
+                            <div class="card card-custom training-card">
+                                <div class="training-content">
+                                    <p class="metric-title"
+                                        style="color: rgba(255,255,255,0.7);">DON'T
+                                        FORGET</p>
+                                    <h4>Setup training for next week</h4>
+                                    <p>Go to training center</p>
+                                    <a href="#" class="training-btn">Go to
+                                        training center</a>
+                                </div>
+                                <div class="training-shapes">
+                                    <div class="shape shape-1"></div>
+                                    <div class="shape shape-2"></div>
+                                    <div class="shape shape-3"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menu-toggle');
+            const sidebarContainer = document.getElementById('sidebar-container');
+            const notificationsToggle = document.getElementById('notifications-toggle');
+            const notificationsMenu = document.getElementById('notifications-menu');
+            const profileMenu = document.getElementById('profile-menu');
+            const collapsibleHeaders = document.querySelectorAll('.nav-collapsible-header');
+
+            // Toggle sidebar on menu button click
+            menuToggle.addEventListener('click', function() {
+                sidebarContainer.classList.toggle('show');
+            });
+
+            // Toggle dropdown menu function
+            function toggleDropdown(menu) {
+                // Hide all other dropdowns
+                document.querySelectorAll('.dropdown-menu').forEach(item => {
+                    if (item !== menu) {
+                        item.classList.remove('show');
+                    }
+                });
+                // Toggle the active class on the target menu
+                menu.classList.toggle('show');
+            }
+
+            // Event listener for the notifications toggle
+            notificationsToggle.addEventListener('click', function(event) {
+                event.stopPropagation();
+                toggleDropdown(notificationsMenu);
+            });
+    
+            // New: Collapsible menu functionality
+            collapsibleHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    const parentNavItem = this.closest('.nav-collapsible');
+                    parentNavItem.classList.toggle('show');
+                });
+            });
+
+
+            // Close dropdowns and sidebar when clicking outside
+            document.addEventListener('click', function(event) {
+                const isClickInsideDropdown = event.target.closest('.user-profile');
+                const isClickInsideSidebar = event.target.closest('.sidebar-container');
+                const isMenuToggleButton = event.target.closest('#menu-toggle');
+                
+                if (!isClickInsideDropdown) {
+                    notificationsMenu.classList.remove('show');
+                    profileMenu.classList.remove('show');
+                }
+                
+                if (window.innerWidth <= 992 && !isClickInsideSidebar && !isMenuToggleButton) {
+                    sidebarContainer.classList.remove('show');
+                }
+            });
+
+            // Hide sidebar on window resize if it becomes desktop
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 992) {
+                    sidebarContainer.classList.remove('show');
+                }
+            });
+        });
+    </script>
+    </body>
+</html>
